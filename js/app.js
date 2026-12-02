@@ -111,7 +111,6 @@ let sideOpen = true, baseName = "sat";
 async function renderMap(view) {
   const stations = (await loadStations()).filter(s => s.status === "active");
   const done = stations.filter(isDone).length;
-  const companies = [...new Set([...CFG.companies, ...stations.map(s => s.company).filter(Boolean)])];
   const f = state.filters;
   view.innerHTML = `<div class="page wide">
     <div id="map"></div>
@@ -129,7 +128,6 @@ async function renderMap(view) {
         </div>
         <div class="filter-row">
           <select id="fsurvey"><option value="">Survey</option><option value="done" ${f.survey === "done" ? "selected" : ""}>Avec survey</option><option value="todo" ${f.survey === "todo" ? "selected" : ""}>À faire</option></select>
-          <select id="fcompany"><option value="">Compagnie</option>${companies.map(c => `<option ${f.company === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
         </div>
         <div class="chiprow">
           <button class="chip ${f.grp === "" ? "on" : ""}" data-grp="">Toutes</button>
@@ -148,7 +146,7 @@ async function renderMap(view) {
     </div>
   </div>`;
   const bind = (id, key) => { $(id).oninput = e => { state.filters[key] = e.target.value; refresh(); }; };
-  bind("#fq", "q"); bind("#fdept", "dept"); bind("#flevel", "level"); bind("#fsurvey", "survey"); bind("#fcompany", "company");
+  bind("#fq", "q"); bind("#fdept", "dept"); bind("#flevel", "level"); bind("#fsurvey", "survey");
   $$(".chip").forEach(c => c.onclick = () => { state.filters.grp = c.dataset.grp; $$(".chip").forEach(x => x.classList.toggle("on", x === c)); refresh(); });
   const toggleSide = () => { sideOpen = !sideOpen; $("#side").classList.toggle("hidden", !sideOpen); const mobile = window.innerWidth <= 900; $("#sideToggle").classList.toggle("show", !sideOpen || mobile); $("#sideToggle").textContent = sideOpen && mobile ? "✕ Fermer la liste" : "☰ Stations"; };
   $("#sideToggle").onclick = toggleSide;
